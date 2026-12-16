@@ -24,7 +24,7 @@ describe('Priority labels', () => {
     ['NORMAL', 'Običajna'],
     ['URGENT', 'Nujno'],
   ] as const)('%s displays %s', (priority, label) => {
-    expect(PRIORITY_LABEL[priority]).toBe(label + 'POGRESNO');
+    expect(PRIORITY_LABEL[priority]).toBe(label);
   });
 });
 
