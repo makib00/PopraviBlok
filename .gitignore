@@ -52,3 +52,6 @@ Thumbs.db
 
 
 
+
+# Playwright MCP (posnetki zaslona, snapshoti)
+.playwright-mcp/
