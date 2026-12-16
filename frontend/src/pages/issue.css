@@ -32,3 +32,6 @@
 .tl-head time { color: var(--muted); font-size: .8125rem; }
 .tl-actor { margin: .1rem 0 0; color: var(--muted); font-size: .875rem; }
 .tl-note { margin: .4rem 0 0; padding: .5rem .75rem; border-left: 3px solid var(--border); background: var(--bg); border-radius: 0 8px 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; }
+.copy-link { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+.copy-link .notice { margin: 0; padding: .5rem .75rem; font-size: .875rem; }
+.copy-error { margin: 0; color: var(--danger); font-size: .875rem; }

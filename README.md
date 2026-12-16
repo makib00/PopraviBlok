@@ -59,3 +59,41 @@ Workflow: lint (ESLint), build (TypeScript + Vite + artifact), test (Vitest with
 Deployment URL (expected after configuration, **not yet verified**): https://makib00.github.io/PopraviBlok/
 
 Setup instructions and limitations: [docs/08-ci-cd-instructions.md](docs/08-ci-cd-instructions.md).
+
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code** (Anthropic). Agent bere navodila
+projekta, uporablja projektne skille in MCP strežnik, funkcionalnosti pa razvija po specifikacijah v `docs/specs/`.
+
+### Zagon Claude Code
+- **CLI:** v korenu repozitorija zaženi `claude` (namestitev: `npm install -g @anthropic-ai/claude-code`).
+- **VS Code:** razširitev *Claude Code*, nato odpri mapo repozitorija in začni novo sejo.
+- Ob prvem zagonu odobri projektni MCP strežnik `playwright` iz `.mcp.json`.
+
+### Navodila za agenta
+| Datoteka | Namen |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Glavna navodila: namestitev, ukazi (lint/build/test), struktura, konvencije, obvezni testi in operacije, ki zahtevajo izrecno odobritev (migracije, produkcijska baza, skrivnosti, GitHub workflowi, odvisnosti, commit/push). |
+| [CLAUDE.md](CLAUDE.md) | Vsebuje samo `@AGENTS.md`, da Claude Code naloži ista navodila. |
+
+### Skilli (`.claude/skills/`)
+| Skill | Uporaba |
+|---|---|
+| [`vitest-tests`](.claude/skills/vitest-tests/SKILL.md) | Pisanje Vitest testov po konvencijah projekta (okolje node, `renderToStaticMarkup`, injicirane odvisnosti, slovenska besedila, oznake AC v imenih testov). |
+| [`react-ui-feature`](.claude/skills/react-ui-feature/SKILL.md) | Varno dodajanje UI funkcionalnosti v React: preverba obsega, ponovna uporaba stilov, dostopnost, obvezna verifikacija (lint, build, testi, brskalnik). |
+
+Skill se v Claude Code zažene samodejno, ko opis ustreza nalogi, ali ročno z `/vitest-tests` oz. `/react-ui-feature`.
+
+### MCP: Playwright
+[`.mcp.json`](.mcp.json) konfigurira strežnik `@playwright/mcp@0.0.87` (brskalnik Microsoft Edge,
+izoliran profil, brez poverilnic). Agent z njim odpre aplikacijo, klika in zajema posnetke zaslona.
+Namestitev, preverjanje (`/mcp` → `playwright` *connected*) in odpravljanje težav:
+[docs/mcp-setup.md](docs/mcp-setup.md).
+
+### Specifikacije funkcionalnosti
+Vsaka funkcionalnost ima mapo `docs/specs/<NNN-ime>/` s `spec.md` (merljivi kriteriji sprejemljivosti),
+`plan.md` (tehnični načrt) in `tasks.md` (zaporedne naloge z označenim napredkom).
+
+| Spec | Funkcionalnost | Stanje |
+|---|---|---|
+| [001-copy-issue-link](docs/specs/001-copy-issue-link/) | Gumb **Kopiraj povezavo** na strani prijave kopira povezavo do prijave in prikaže sporočilo o uspehu/napaki. | Implementirano, čaka pregled |

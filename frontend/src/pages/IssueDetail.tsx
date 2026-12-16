@@ -13,6 +13,7 @@ import StatusActions from '../components/StatusActions';
 import TechnicianActions from '../components/TechnicianActions';
 import ReporterActions from '../components/ReporterActions';
 import ReopenNotice from '../components/ReopenNotice';
+import CopyIssueLinkButton from '../components/CopyIssueLinkButton';
 
 type Issue = NonNullable<Awaited<ReturnType<typeof getIssue>>>;
 const fmt = (s: string) => new Date(s).toLocaleString('sl-SI');
@@ -140,6 +141,7 @@ export default function IssueDetail() {
                   <div><dt>Zadnja sprememba</dt><dd>{fmt(issue.updated_at)}</dd></div>
                   {issue.resolved_at && <div><dt>Rešeno</dt><dd>{fmt(issue.resolved_at)}</dd></div>}
                 </dl>
+                <CopyIssueLinkButton issueId={issue.id} />
               </div>
             </aside>
           </div>
