@@ -28,7 +28,9 @@ export default function BuildingRequests() {
     }
   }, []);
 
-  useEffect(() => { load(page); }, [page, load]);
+  useEffect(() => {
+    void (async () => { await load(page); })();
+  }, [page, load]);
 
   async function review(id: string, approve: boolean) {
     setBusyId(id);

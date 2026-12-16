@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import type { Tables } from '../lib/database.types';
 
 type MyMembership = Tables<'memberships'> & { buildings: Tables<'buildings'> | null };
@@ -38,7 +38,7 @@ export function useMyBuildingState() {
   }, [uid]);
 
   useEffect(() => {
-    reload();
+    void (async () => { await reload(); })();
     const onVisible = () => { if (document.visibilityState === 'visible') reload(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);

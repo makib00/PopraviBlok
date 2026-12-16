@@ -1,10 +1,15 @@
+
 import { useCallback, useEffect, useState } from 'react';
 import { listPendingMemberships, reviewMembership, PAGE_SIZE } from '../lib/api/buildings';
 import Pagination from './Pagination';
 import { X } from 'lucide-react';
 
 type Rows = Awaited<ReturnType<typeof listPendingMemberships>>['rows'];
-type Props = { buildings: { id: string; name: string }[]; open: boolean; onClose: () => void };
+type Props = {
+  buildings: { id: string; name: string }[];
+  open: boolean;
+  onClose: () => void;
+};
 
 export default function ManagerPanel({ buildings, open, onClose }: Props) {
   const [buildingId, setBuildingId] = useState(buildings[0].id);
@@ -17,9 +22,15 @@ export default function ManagerPanel({ buildings, open, onClose }: Props) {
 
   const load = useCallback(async (p: number) => {
     setLoading(true);
+
     try {
       const res = await listPendingMemberships(buildingId, p);
-      if (res.rows.length === 0 && p > 0) return setPage(p - 1);
+
+      if (res.rows.length === 0 && p > 0) {
+        setPage(p - 1);
+        return;
+      }
+
       setRows(res.rows);
       setTotal(res.total);
       setError(null);
@@ -30,8 +41,22 @@ export default function ManagerPanel({ buildings, open, onClose }: Props) {
     }
   }, [buildingId]);
 
-  // seznam se prebere ob vsakem odprtju panela
-  useEffect(() => { if (open) load(page); }, [open, page, load]);
+  // Load requests whenever the panel opens or the page changes.
+  useEffect(() => {
+    if (!open) return;
+
+    let cancelled = false;
+
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        void load(page);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, page, load]);
 
   function changeBuilding(id: string) {
     setBuildingId(id);
@@ -41,6 +66,7 @@ export default function ManagerPanel({ buildings, open, onClose }: Props) {
   async function review(id: string, approve: boolean) {
     setBusyId(id);
     setError(null);
+
     try {
       await reviewMembership(id, approve);
       await load(page);
@@ -55,17 +81,30 @@ export default function ManagerPanel({ buildings, open, onClose }: Props) {
     <aside className={`slider ${open ? 'slider-open' : ''}`} aria-hidden={!open}>
       <div className="slider-head">
         <h2>Prijave bloka</h2>
-        <button onClick={onClose} aria-label="Zapri"><X size={18} /></button>
+        <button onClick={onClose} aria-label="Zapri">
+          <X size={18} />
+        </button>
       </div>
 
       {buildings.length > 1 && (
-        <select value={buildingId} onChange={(e) => changeBuilding(e.target.value)}>
-          {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+        <select
+          value={buildingId}
+          onChange={(e) => changeBuilding(e.target.value)}
+        >
+          {buildings.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
         </select>
       )}
-      {buildings.length === 1 && <p className="slider-building">{buildings[0].name}</p>}
+
+      {buildings.length === 1 && (
+        <p className="slider-building">{buildings[0].name}</p>
+      )}
 
       {error && <p className="field-error" role="alert">{error}</p>}
+
       {loading && rows.length === 0 ? (
         <p>Nalaganje…</p>
       ) : rows.length === 0 ? (
@@ -78,20 +117,42 @@ export default function ManagerPanel({ buildings, open, onClose }: Props) {
                 <strong>{m.profiles?.full_name || '(brez imena)'}</strong>
                 <span>{m.profiles?.email}</span>
               </div>
+
               <div className="req-meta">
                 <span>Stanovanje: {m.apartment}</span>
                 <span>{new Date(m.created_at).toLocaleString('sl-SI')}</span>
               </div>
+
               <span className="badge badge-pending">V obravnavi</span>
+
               <div className="req-actions">
-                <button className="btn btn-sm btn-primary" disabled={busyId === m.id} onClick={() => review(m.id, true)}>Sprejmi</button>
-                <button className="btn btn-sm btn-danger" disabled={busyId === m.id} onClick={() => review(m.id, false)}>Zavrni</button>
+                <button
+                  className="btn btn-sm btn-primary"
+                  disabled={busyId === m.id}
+                  onClick={() => review(m.id, true)}
+                >
+                  Sprejmi
+                </button>
+
+                <button
+                  className="btn btn-sm btn-danger"
+                  disabled={busyId === m.id}
+                  onClick={() => review(m.id, false)}
+                >
+                  Zavrni
+                </button>
               </div>
             </li>
           ))}
         </ul>
       )}
-      <Pagination page={page} total={total} pageSize={PAGE_SIZE} onChange={setPage} />
+
+      <Pagination
+        page={page}
+        total={total}
+        pageSize={PAGE_SIZE}
+        onChange={setPage}
+      />
     </aside>
   );
 }

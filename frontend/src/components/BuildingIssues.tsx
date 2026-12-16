@@ -1,3 +1,4 @@
+
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Plus, Search, X, UserPlus } from 'lucide-react';
 import { listIssues, ISSUES_PAGE_SIZE } from '../lib/api/issues';
@@ -9,10 +10,18 @@ import './issues.css';
 import TechniciansModal from './TechniciansModal';
 
 type Rows = Awaited<ReturnType<typeof listIssues>>['rows'];
-type Props = { buildingId: string; buildingName: string; canReport: boolean; isManager: boolean };
+type Props = {
+  buildingId: string;
+  buildingName: string;
+  canReport: boolean;
+  isManager: boolean;
+};
 
-
-export default function BuildingIssues({ buildingId, buildingName, canReport, isManager }: Props) {
+export default function BuildingIssues({
+  buildingId,
+  canReport,
+  isManager,
+}: Props) {
   const [page, setPage] = useState(0);
   const [searchInput, setSearchInput] = useState('');
   const [query, setQuery] = useState('');
@@ -27,18 +36,39 @@ export default function BuildingIssues({ buildingId, buildingName, canReport, is
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    listIssues(buildingId, page, query)
-      .then((res) => {
+
+    const loadIssues = async () => {
+      setLoading(true);
+
+      try {
+        const res = await listIssues(buildingId, page, query);
+
         if (cancelled) return;
-        if (res.rows.length === 0 && page > 0) return setPage(page - 1);
+
+        if (res.rows.length === 0 && page > 0) {
+          setPage(page - 1);
+          return;
+        }
+
         setRows(res.rows);
         setTotal(res.total);
         setError(null);
-      })
-      .catch((e) => !cancelled && setError((e as Error).message))
-      .finally(() => !cancelled && setLoading(false));
-    return () => { cancelled = true; };
+      } catch (e) {
+        if (!cancelled) {
+          setError((e as Error).message);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadIssues();
+
+    return () => {
+      cancelled = true;
+    };
   }, [buildingId, page, query, reloadKey]);
 
   function onSearch(e: FormEvent) {
@@ -50,7 +80,6 @@ export default function BuildingIssues({ buildingId, buildingName, canReport, is
   function onCreated(title: string) {
     setFormOpen(false);
     setConfirmation(title);
-    // nova prijava je najnovejša: počisti iskanje, pojdi na prvo stran in znova preberi
     setSearchInput('');
     setQuery('');
     setPage(0);
@@ -62,12 +91,21 @@ export default function BuildingIssues({ buildingId, buildingName, canReport, is
       <div className="issues-actions">
         {isManager && (
           <button className="btn" onClick={() => setTechOpen(true)}>
-            <UserPlus size={18} />Dodaj serviserja
+            <UserPlus size={18} />
+            Dodaj serviserja
           </button>
         )}
+
         {canReport && (
-          <button className="btn btn-primary" onClick={() => { setConfirmation(null); setFormOpen(true); }}>
-            <Plus size={18} />Prijavi težavo
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setConfirmation(null);
+              setFormOpen(true);
+            }}
+          >
+            <Plus size={18} />
+            Prijavi težavo
           </button>
         )}
       </div>
@@ -76,34 +114,64 @@ export default function BuildingIssues({ buildingId, buildingName, canReport, is
         <div className="notice" role="status">
           <CheckCircle2 size={20} />
           <span>Prijava »{confirmation}« je bila oddana.</span>
-          <button onClick={() => setConfirmation(null)} aria-label="Zapri"><X size={16} /></button>
+          <button
+            onClick={() => setConfirmation(null)}
+            aria-label="Zapri"
+          >
+            <X size={16} />
+          </button>
         </div>
       )}
 
       <form className="issues-search" onSubmit={onSearch} role="search">
-        <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
-               placeholder="Iskanje po naslovu, lokaciji ali opisu …" aria-label="Iskanje prijav" />
-        <button type="submit" className="btn"><Search size={16} />Najdi</button>
+        <input
+          type="search"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder="Iskanje po naslovu, lokaciji ali opisu …"
+          aria-label="Iskanje prijav"
+        />
+        <button type="submit" className="btn">
+          <Search size={16} />
+          Najdi
+        </button>
       </form>
 
       {error && <p className="field-error" role="alert">{error}</p>}
+
       {loading && rows.length === 0 ? (
         <p>Nalaganje…</p>
       ) : rows.length === 0 ? (
-        <p className="empty">{query ? 'Ni zadetkov.' : 'V tem bloku ni aktivnih težav.'}</p>
+        <p className="empty">
+          {query ? 'Ni zadetkov.' : 'V tem bloku ni aktivnih težav.'}
+        </p>
       ) : (
         <ul className="issue-grid">
-          {rows.map((i) => <IssueCard key={i.id} issue={i} />)}
+          {rows.map((issue) => (
+            <IssueCard key={issue.id} issue={issue} />
+          ))}
         </ul>
       )}
-      <Pagination page={page} total={total} pageSize={ISSUES_PAGE_SIZE} onChange={setPage} />
+
+      <Pagination
+        page={page}
+        total={total}
+        pageSize={ISSUES_PAGE_SIZE}
+        onChange={setPage}
+      />
 
       {formOpen && (
         <Modal title="Prijava težave" onClose={() => setFormOpen(false)}>
           <IssueForm buildingId={buildingId} onDone={onCreated} />
         </Modal>
       )}
-      {techOpen && <TechniciansModal buildingId={buildingId} onClose={() => setTechOpen(false)} />}
+
+      {techOpen && (
+        <TechniciansModal
+          buildingId={buildingId}
+          onClose={() => setTechOpen(false)}
+        />
+      )}
     </section>
   );
 }
