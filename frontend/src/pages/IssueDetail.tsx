@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link,useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Wrench } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { getIssue } from '../lib/api/issues';
 import { PRIORITY_LABEL, STATUS_LABEL } from '../lib/issueLabels';
 import AppHeader from '../components/AppHeader';
@@ -48,7 +48,9 @@ export default function IssueDetail() {
     }
   }, [id, uid]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
 
   return (
     <>

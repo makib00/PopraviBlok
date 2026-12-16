@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 
 export function useIsAdmin() {
   const { session } = useAuth();
@@ -8,10 +8,7 @@ export function useIsAdmin() {
   const [state, setState] = useState({ loading: true, isAdmin: false });
 
   useEffect(() => {
-    if (!uid) {
-      setState({ loading: false, isAdmin: false });
-      return;
-    }
+    if (!uid) return;
     let cancelled = false;
     supabase.from('profiles').select('is_admin').eq('id', uid).single()
       .then(({ data }) => {
@@ -20,5 +17,5 @@ export function useIsAdmin() {
     return () => { cancelled = true; };
   }, [uid]);
 
-  return state;
+  return uid ? state : { loading: false, isAdmin: false };
 }
