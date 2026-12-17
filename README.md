@@ -68,7 +68,8 @@ projekta, uporablja projektne skille in MCP strežnik, funkcionalnosti pa razvij
 ### Zagon Claude Code
 - **CLI:** v korenu repozitorija zaženi `claude` (namestitev: `npm install -g @anthropic-ai/claude-code`).
 - **VS Code:** razširitev *Claude Code*, nato odpri mapo repozitorija in začni novo sejo.
-- Ob prvem zagonu odobri projektni MCP strežnik `playwright` iz `.mcp.json`.
+- Ob prvem zagonu odobri projektna MCP strežnika `playwright` in `popraviblok-dev` iz `.mcp.json`
+  (slednjega pred tem zgradi: `cd mcp-server && npm ci && npm run build`).
 
 ### Navodila za agenta
 | Datoteka | Namen |
@@ -89,6 +90,20 @@ Skill se v Claude Code zažene samodejno, ko opis ustreza nalogi, ali ročno z `
 izoliran profil, brez poverilnic). Agent z njim odpre aplikacijo, klika in zajema posnetke zaslona.
 Namestitev, preverjanje (`/mcp` → `playwright` *connected*) in odpravljanje težav:
 [docs/mcp-setup.md](docs/mcp-setup.md).
+
+### MCP: popraviblok-dev (lasten strežnik)
+Lokalni TypeScript MCP strežnik v [`mcp-server/`](mcp-server/) avtomatizira delovni proces agenta
+(specifikacija → naloge → preverba obsega). Ne potrebuje poverilnic, omrežja ali baze; piše samo v `docs/specs/`.
+
+| Zmožnost | Vrsta | Namen |
+|---|---|---|
+| `scaffold_spec` | orodje (pisanje) | Ustvari `docs/specs/<NNN-ime>/` s predlogami `spec.md`, `plan.md`, `tasks.md`. |
+| `update_task` | orodje (pisanje) | Označi eno nalogo v `tasks.md` kot `[x]` / `[~]` / `[ ]` (z opombo, `dryRun`). |
+| `check_scope` | orodje (samo branje) | Spremenjene datoteke glede na git bazo, razvrščene v *dovoljeno* / *potrebna odobritev*. |
+| `popraviblok://rules/protected-paths` | vir (JSON) | Zaščitene poti iz AGENTS.md z razlogi (ista pravila uporablja `check_scope`). |
+
+Namestitev, orodja in omejitve: [mcp-server/README.md](mcp-server/README.md) ·
+preverjanje v Claude Code (`/mcp` → `popraviblok-dev` *connected*): [docs/mcp-setup.md](docs/mcp-setup.md#custom-mcp-server-popraviblok-dev).
 
 ### Specifikacije funkcionalnosti
 Vsaka funkcionalnost ima mapo `docs/specs/<NNN-ime>/` s `spec.md` (merljivi kriteriji sprejemljivosti),
