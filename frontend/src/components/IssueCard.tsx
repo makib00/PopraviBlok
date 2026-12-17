@@ -1,13 +1,16 @@
 import { Building2, MapPin, Tag, Wrench } from 'lucide-react';
 import { PRIORITY_LABEL, STATUS_LABEL } from '../lib/issueLabels';
+import { ageInDays, formatWaiting, isWaiting } from '../lib/issueAge';
 import type { listIssues } from '../lib/api/issues';
 import { Link } from 'react-router-dom';
+import IssueAge from './IssueAge';
 
 
 type Issue = Awaited<ReturnType<typeof listIssues>>['rows'][number];
 
 export default function IssueCard({ issue, forTechnician = false }: { issue: Issue; forTechnician?: boolean }) {
   const status = STATUS_LABEL[issue.status];
+  const days = ageInDays(issue.created_at);
   return (
     <li className="issue-card card">
       <div className="issue-thumb">
@@ -22,11 +25,14 @@ export default function IssueCard({ issue, forTechnician = false }: { issue: Iss
               {forTechnician ? 'Prioriteta: ' : ''}{PRIORITY_LABEL[issue.priority]}
             </span>
           )}
+          {isWaiting(issue.status, days) && (
+            <span className="badge badge-warn">{formatWaiting(days)}</span>
+          )}
         </div>
         <h3><Link to={`/issues/${issue.id}`} className="issue-link">{issue.title}</Link></h3>
         <p className="issue-meta"><MapPin size={14} aria-hidden />{issue.location}</p>
         <p className="issue-meta">
-          <Tag size={14} aria-hidden />{issue.categories?.name} · {new Date(issue.created_at).toLocaleDateString('sl-SI')}
+          <Tag size={14} aria-hidden />{issue.categories?.name} · <IssueAge createdAt={issue.created_at} />
         </p>
         {forTechnician && issue.buildings?.name && (
           <p className="issue-meta"><Building2 size={14} aria-hidden />{issue.buildings.name}</p>
